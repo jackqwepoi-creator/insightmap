@@ -1,0 +1,843 @@
+@tailwind base;
+@tailwind components;
+
+/* ============================================================
+   知见地图 InsightMap · 设计系统 v3
+   ------------------------------------------------------------
+   视觉概念：纸上星图 × 知识宇宙（The Paper Atlas, v3）
+
+   一册可以被读懂的图版：温暖的纸、极细的墨线、朱砂印章、
+   被编号的观点、可以逐条追溯的证据；在此之上加入空间层次、
+   星图式的轨道与克制的运动，让「知识网络」成为一种可探索的空间。
+
+   三条硬规则：
+   1. 正文字号不低于 15px，辅助说明不低于 13px，元数据不低于 12px；
+   2. 所有颜色、间距、圆角、阴影、动效只能来自下方令牌；
+   3. 任何新页面必须复用 .btn / .surface / .field / .chip / .state 等组件。
+   ============================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* ── 表面（纸张） ─────────────────────────────────────── */
+  --paper-0: #f4f0e6;   /* 页面底色 */
+  --paper-1: #fbf8f1;   /* 卡片 */
+  --paper-2: #efe9dc;   /* 下沉 / 次级 */
+  --paper-3: #e2dac8;   /* 分隔块 */
+  --paper-4: #d3c8b2;   /* 强边框 */
+  --paper-5: #c3b79f;
+
+  /* ── 文字（墨色，五级对比度） ─────────────────────────── */
+  --ink-0: #16140f;     /* 标题 / 主要数字 */
+  --ink-1: #2b2820;     /* 正文强调 */
+  --ink-2: #4a4537;     /* 正文 */
+  --ink-3: #665f4f;     /* 辅助说明 */
+  --ink-4: #6b6453;     /* 元数据（≥4.5:1） */
+  --ink-5: #b9af9a;     /* 仅装饰 / 禁用 */
+
+  /* ── 线 ───────────────────────────────────────────────── */
+  --line: rgba(25, 23, 18, 0.15);
+  --line-soft: rgba(25, 23, 18, 0.08);
+  --line-strong: rgba(25, 23, 18, 0.32);
+
+  /* ── 品牌 ─────────────────────────────────────────────── */
+  --accent: #bc4128;
+  --accent-deep: #8f2f1b;
+  --accent-soft: #f4ded5;
+  --accent-ink: #fff8ed;
+
+  /* ── 语义色：立场 ─────────────────────────────────────── */
+  --stance-support: #3f6349;
+  --stance-support-soft: #e2e9df;
+  --stance-oppose: #a2402c;
+  --stance-oppose-soft: #f3ddd5;
+  --stance-conditional: #8a6114;
+  --stance-conditional-soft: #f2e7cf;
+  --stance-supplement: #4b5478;
+  --stance-supplement-soft: #e4e4ee;
+
+  /* 兼容旧变量名 */
+  --moss: var(--stance-support);
+  --moss-soft: var(--stance-support-soft);
+  --ochre: var(--stance-conditional);
+  --ochre-soft: var(--stance-conditional-soft);
+  --indigo: var(--stance-supplement);
+  --indigo-soft: var(--stance-supplement-soft);
+  --slate: #5d6c66;
+  --slate-soft: #e5eae5;
+
+  /* ── 语义色：证据状态 ─────────────────────────────────── */
+  --ev-supported: var(--stance-support);
+  --ev-refuted: var(--stance-oppose);
+  --ev-disputed: var(--stance-conditional);
+  --ev-insufficient: #6e6758;
+
+  /* ── 字号阶梯（桌面） ─────────────────────────────────── */
+  --fs-micro: 11px;     /* 极少量的坐标 / 刻线标注 */
+  --fs-meta: 12px;      /* 元数据、编号、标签 */
+  --fs-aux: 13.5px;     /* 辅助说明 */
+  --fs-body: 15.5px;    /* 正文 */
+  --fs-body-lg: 16.5px; /* 长文正文 */
+  --fs-card: 18px;      /* 卡片标题 */
+  --fs-lg: 20px;
+  --fs-section: 26px;   /* 区块标题 */
+  --fs-page: 34px;      /* 页面标题 */
+  --fs-display: 58px;   /* 首页主标题 */
+
+  --lh-tight: 1.18;
+  --lh-snug: 1.45;
+  --lh-normal: 1.65;
+  --lh-relaxed: 1.8;
+  --lh-loose: 1.95;
+
+  /* ── 间距（4px 基准） ─────────────────────────────────── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+
+  /* ── 圆角 / 阴影 ──────────────────────────────────────── */
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-pill: 999px;
+
+  --shadow-xs: 0 1px 0 rgba(255, 255, 255, 0.75) inset;
+  --shadow-sm: 0 1px 2px rgba(25, 23, 18, 0.05), 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+  --shadow-md: 0 12px 30px -24px rgba(25, 23, 18, 0.55);
+  --shadow-lg: 0 26px 60px -42px rgba(25, 23, 18, 0.65);
+  --shadow-focus: 0 0 0 3px rgba(188, 65, 40, 0.16);
+
+  /* ── 动效 ─────────────────────────────────────────────── */
+  --dur-fast: 140ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+  --dur-slower: 560ms;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* 兼容旧名 */
+  --radius: var(--radius-sm);
+
+  --font-sans: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-display: 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun',
+    Georgia, serif;
+  --font-mono: 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono',
+    'Courier New', monospace;
+}
+
+html {
+  background: var(--paper-0);
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  overflow-x: hidden;
+  background: var(--paper-0);
+  color: var(--ink-0);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'tnum' 0;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ── 纸张与网格 ───────────────────────────────────────────── */
+
+.bg-paper {
+  background-color: var(--paper-0);
+  background-image:
+    radial-gradient(1100px 640px at 76% -10%, rgba(188, 65, 40, 0.045), transparent 60%),
+    radial-gradient(900px 620px at 6% 18%, rgba(67, 101, 76, 0.045), transparent 62%),
+    radial-gradient(rgba(25, 23, 18, 0.075) 0.6px, transparent 0.6px);
+  background-size: 100% 100%, 100% 100%, 22px 22px;
+}
+
+.bg-grid {
+  background-image:
+    linear-gradient(var(--line-soft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.bg-grid-major {
+  background-image:
+    linear-gradient(var(--line-soft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-soft) 1px, transparent 1px),
+    linear-gradient(rgba(25, 23, 18, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(25, 23, 18, 0.055) 1px, transparent 1px);
+  background-size: 32px 32px, 32px 32px, 160px 160px, 160px 160px;
+}
+
+.bg-paper-1 { background-color: var(--paper-1); }
+.bg-paper-2 { background-color: var(--paper-2); }
+
+/* 观点地图的空间场：四象限极淡立场色 + 中心暖光 */
+.map-stage {
+  background-color: var(--paper-0);
+  background-image:
+    radial-gradient(620px 460px at 50% 46%, rgba(255, 253, 247, 0.95), transparent 72%),
+    radial-gradient(560px 420px at 88% 36%, rgba(63, 99, 73, 0.085), transparent 68%),
+    radial-gradient(560px 420px at 12% 36%, rgba(162, 64, 44, 0.075), transparent 68%),
+    radial-gradient(620px 340px at 50% 0%, rgba(138, 97, 20, 0.065), transparent 68%),
+    radial-gradient(620px 340px at 50% 100%, rgba(75, 84, 120, 0.075), transparent 68%),
+    radial-gradient(120% 90% at 50% 50%, transparent 56%, rgba(25, 23, 18, 0.04));
+}
+
+/* ── 排版 ─────────────────────────────────────────────────── */
+
+.font-display { font-family: var(--font-display); }
+.font-mono { font-family: var(--font-mono); }
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+}
+
+.serif {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.012em;
+}
+
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.text-balance { text-wrap: balance; }
+
+/* 大号章节序号 */
+.section-index {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: var(--ink-3);
+}
+
+/* 引文：宋体 + 左侧朱砂细线 */
+.quote-mark {
+  font-family: var(--font-display);
+  border-left: 2px solid rgba(188, 65, 40, 0.45);
+  color: var(--ink-1);
+}
+
+/* 长文：为阅读而设的测量宽度与行高 */
+.prose-cn {
+  font-size: var(--fs-body-lg);
+  line-height: var(--lh-loose);
+  color: var(--ink-2);
+  letter-spacing: 0.005em;
+}
+.prose-cn p + p { margin-top: 0.9em; }
+
+/* 未来页面可直接使用的语义字号 */
+.type-meta { font-size: var(--fs-meta); line-height: 1.55; }
+.type-aux { font-size: var(--fs-aux); line-height: 1.7; }
+.type-body { font-size: var(--fs-body); line-height: var(--lh-normal); }
+.type-card { font-size: var(--fs-card); line-height: 1.45; }
+.type-section { font-size: var(--fs-section); line-height: 1.3; }
+.type-page { font-size: var(--fs-page); line-height: 1.25; }
+
+/* ── 表面与边框 ───────────────────────────────────────────── */
+
+.surface {
+  position: relative;
+  background: var(--paper-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.surface-raised {
+  position: relative;
+  background: var(--paper-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+.surface-flat {
+  background: var(--paper-0);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-md);
+}
+
+.card-interactive {
+  transition:
+    border-color var(--dur-base) var(--ease),
+    background-color var(--dur-base) var(--ease),
+    transform var(--dur-base) var(--ease),
+    box-shadow var(--dur-base) var(--ease);
+}
+
+.card-interactive:hover {
+  border-color: rgba(25, 23, 18, 0.34);
+  background: #fffdf7;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.hairline { border-color: var(--line); }
+.hairline-strong { border-color: var(--line-strong); }
+
+/* 图版的四角刻度 */
+.plate-corners::before,
+.plate-corners::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  border-color: var(--ink-2);
+  opacity: 0.55;
+}
+.plate-corners::before {
+  top: 10px; left: 10px;
+  border-top: 1px solid;
+  border-left: 1px solid;
+}
+.plate-corners::after {
+  bottom: 10px; right: 10px;
+  border-bottom: 1px solid;
+  border-right: 1px solid;
+}
+
+/* ── 按钮：四级层级 + 六种状态 ────────────────────────────── */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 42px;
+  padding: 0.6rem 1.15rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-base) var(--ease),
+    border-color var(--dur-base) var(--ease),
+    color var(--dur-base) var(--ease),
+    box-shadow var(--dur-base) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: 0.42; cursor: not-allowed; }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.btn-ink {
+  background: var(--ink-0);
+  color: var(--paper-1);
+  border-color: var(--ink-0);
+}
+.btn-ink:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.btn-accent {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  box-shadow: 0 10px 24px -18px rgba(143, 47, 27, 0.9);
+}
+.btn-accent:hover:not(:disabled) {
+  background: var(--accent-deep);
+  border-color: var(--accent-deep);
+}
+
+.btn-outline {
+  border-color: rgba(25, 23, 18, 0.3);
+  background: transparent;
+  color: var(--ink-1);
+}
+.btn-outline:hover:not(:disabled) {
+  border-color: var(--ink-0);
+  background: var(--paper-1);
+}
+
+/* 文字操作：第三层级，不使用边框 */
+.btn-quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid transparent;
+  transition: color var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease);
+}
+.btn-quiet:hover { color: var(--accent); border-color: var(--accent); }
+
+.btn-disabled {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0.6rem 1.15rem;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--ink-5);
+  color: var(--ink-4);
+  font-size: 14px;
+  cursor: not-allowed;
+}
+
+/* 图标按钮：地图工具条、关闭、图例 */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper-1);
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1;
+  transition:
+    background-color var(--dur-base) var(--ease),
+    border-color var(--dur-base) var(--ease),
+    color var(--dur-base) var(--ease);
+}
+.icon-btn:hover {
+  background: var(--paper-2);
+  border-color: var(--line-strong);
+  color: var(--ink-0);
+}
+
+/* 箭头随 hover 右移 */
+.arrow-shift {
+  display: inline-block;
+  transition: transform var(--dur-base) var(--ease);
+}
+.group:hover .arrow-shift { transform: translateX(3px); }
+
+/* ── 标签与印章 ───────────────────────────────────────────── */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: var(--radius-xs);
+  padding: 0.18rem 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-xs);
+  padding: 0.16rem 0.42rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+/* 状态点：颜色之外还有形状语义 */
+.status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex: none;
+}
+.status-dot.is-hollow { background: transparent !important; border: 1.5px solid currentColor; }
+
+/* ── 输入 ─────────────────────────────────────────────────── */
+
+.field {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper-1);
+  padding: 0.7rem 0.85rem;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-0);
+  outline: none;
+  transition: border-color var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease);
+}
+.field::placeholder { color: var(--ink-4); }
+.field:hover { border-color: rgba(25, 23, 18, 0.3); }
+.field:focus {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-focus);
+}
+
+.field-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+}
+
+/* 研究委托单：左侧朱砂书脊 */
+.brief {
+  position: relative;
+  background: var(--paper-1);
+  border: 1px solid rgba(25, 23, 18, 0.24);
+  border-radius: var(--radius-md);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.85) inset,
+    0 24px 54px -42px rgba(25, 23, 18, 0.7);
+  transition: border-color var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease);
+}
+.brief::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--accent);
+  opacity: 0.85;
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+  transition: width var(--dur-base) var(--ease), opacity var(--dur-base) var(--ease);
+}
+.brief:focus-within {
+  border-color: rgba(188, 65, 40, 0.55);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.85) inset,
+    0 28px 60px -44px rgba(143, 47, 27, 0.75),
+    var(--shadow-focus);
+}
+.brief:focus-within::before { width: 4px; opacity: 1; }
+
+/* ── 空状态 / 错误 / 加载 ─────────────────────────────────── */
+
+.state {
+  position: relative;
+  border: 1px dashed rgba(25, 23, 18, 0.24);
+  border-radius: var(--radius-md);
+  background:
+    radial-gradient(420px 200px at 50% 0%, rgba(255, 253, 247, 0.9), transparent 80%),
+    rgba(251, 248, 241, 0.55);
+  padding: 28px;
+}
+.state-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--ink-0);
+}
+.state-body {
+  margin-top: 6px;
+  font-size: 13.5px;
+  line-height: 1.85;
+  color: var(--ink-3);
+}
+.state-error {
+  border-style: solid;
+  border-color: rgba(162, 64, 44, 0.28);
+  background: linear-gradient(180deg, rgba(244, 222, 213, 0.4), rgba(251, 248, 241, 0.7));
+}
+
+.skeleton {
+  background: linear-gradient(90deg, rgba(25,23,18,0.05) 25%, rgba(25,23,18,0.09) 37%, rgba(25,23,18,0.05) 63%);
+  background-size: 300% 100%;
+  animation: shimmer 1.6s var(--ease) infinite;
+  border-radius: 2px;
+}
+
+/* ── 地图节点 / 工具条 ────────────────────────────────────── */
+
+.vp-card {
+  transition:
+    border-color var(--dur-base) var(--ease),
+    box-shadow var(--dur-base) var(--ease),
+    background-color var(--dur-base) var(--ease),
+    transform var(--dur-base) var(--ease);
+}
+.vp-card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 0 1px rgba(25, 23, 18, 0.18),
+    0 18px 34px -26px rgba(25, 23, 18, 0.75);
+}
+
+.vp-card.is-selected {
+  box-shadow:
+    0 0 0 2px var(--paper-1),
+    0 0 0 4px rgba(188, 65, 40, 0.55),
+    0 26px 46px -30px rgba(25, 23, 18, 0.8);
+}
+
+.vp-satellite {
+  transition: border-color var(--dur-base) var(--ease), background-color var(--dur-base) var(--ease);
+}
+.vp-satellite:hover {
+  border-color: rgba(25, 23, 18, 0.45);
+  background: #fffdf7;
+}
+
+.map-toolbar {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper-1);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.map-toolbar .icon-btn {
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  border-radius: 0;
+  width: 40px;
+  height: 40px;
+}
+.map-toolbar .icon-btn:last-child { border-bottom: 0; }
+
+.edge-label {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  padding: 3px 7px;
+  background: var(--paper-1);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-xs);
+  pointer-events: none;
+  white-space: nowrap;
+  opacity: 0.97;
+  box-shadow: 0 2px 8px -6px rgba(25, 23, 18, 0.6);
+}
+
+/* 地图上的坐标刻度字 */
+.coord {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  color: var(--ink-4);
+}
+
+.reading-width { max-width: 68ch; }
+
+@tailwind utilities;
+
+/* ── 动效 ─────────────────────────────────────────────────── */
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.animate-rise { animation: rise 0.6s var(--ease) both; }
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-fade { animation: fade-in 0.45s var(--ease) both; }
+
+@keyframes draw-line {
+  from { stroke-dashoffset: var(--dash, 400); }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes scan {
+  0% { transform: translateY(-12%); opacity: 0; }
+  12% { opacity: 0.5; }
+  88% { opacity: 0.5; }
+  100% { transform: translateY(112%); opacity: 0; }
+}
+.animate-scan { animation: scan 9s linear infinite; }
+
+@keyframes pulse-dot {
+  0%, 100% { transform: scale(0.9); opacity: 0.5; }
+  50% { transform: scale(1.35); opacity: 1; }
+}
+.pulse-dot { animation: pulse-dot 2.2s var(--ease) infinite; }
+
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+.spin-slow { animation: spin-slow 80s linear infinite; }
+
+@keyframes shimmer {
+  0% { background-position: -180% 0; }
+  100% { background-position: 180% 0; }
+}
+
+/* 星图：节点呼吸（幅度极小，避免干扰阅读） */
+@keyframes breathe {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.035); opacity: 1; }
+}
+.breathe { animation: breathe 6.5s var(--ease) infinite; transform-origin: center; }
+
+/* 星图：关系线缓慢流动（只用于中心虚线，成本极低） */
+@keyframes flow-dash {
+  to { stroke-dashoffset: -24; }
+}
+.flow-dash { animation: flow-dash 9s linear infinite; }
+
+@keyframes halo {
+  0% { transform: scale(0.94); opacity: 0.45; }
+  70% { transform: scale(1.18); opacity: 0; }
+  100% { transform: scale(1.18); opacity: 0; }
+}
+.halo-ring { animation: halo 2.8s var(--ease-out) infinite; }
+
+/* 下划线滑入 */
+.underline-grow { position: relative; }
+.underline-grow::after {
+  content: '';
+  position: absolute;
+  left: 0; bottom: -3px;
+  height: 1px; width: 100%;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s var(--ease);
+}
+.underline-grow:hover::after { transform: scaleX(1); }
+
+/* 研究过程 / 对照演示：空间运动与逐层生成 */
+@keyframes converge {
+  0% { opacity: 0; transform: translate(0, 0) scale(.45); }
+  18% { opacity: .9; }
+  100% { opacity: 0; transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(1); }
+}
+.animate-converge { animation: converge 2.6s var(--ease) infinite; }
+
+@keyframes grow-node {
+  from { opacity: 0; transform: scale(.55); filter: blur(2px); }
+  to { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+.animate-grow-node { animation: grow-node .65s var(--ease-out) both; }
+
+@keyframes orbit-slow {
+  to { transform: rotate(360deg); }
+}
+.animate-orbit { animation: orbit-slow 24s linear infinite; }
+
+@keyframes ring-pulse {
+  0% { transform: scale(.82); opacity: .45; }
+  70% { transform: scale(1.18); opacity: 0; }
+  100% { transform: scale(1.18); opacity: 0; }
+}
+.animate-ring-pulse { animation: ring-pulse 2.6s var(--ease-out) infinite; }
+
+@keyframes draw-path {
+  from { stroke-dashoffset: var(--len, 240); }
+  to { stroke-dashoffset: 0; }
+}
+.animate-draw-path { animation: draw-path 1.1s var(--ease-out) both; }
+
+/* 面板滑入 */
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.panel-in { animation: panel-in 0.28s var(--ease-out) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── 滚动条 ───────────────────────────────────────────────── */
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background: rgba(25, 23, 18, 0.24);
+  border-radius: 10px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(25, 23, 18, 0.4); background-clip: padding-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ── React Flow 亮色适配 ─────────────────────────────────── */
+
+.react-flow__attribution { display: none; }
+.react-flow__node { cursor: grab; }
+.react-flow__node:active { cursor: grabbing; }
+.react-flow__node.selected { outline: none; }
+.react-flow__handle { opacity: 0; pointer-events: none; }
+.react-flow__controls {
+  box-shadow: none !important;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--paper-1);
+}
+.react-flow__controls-button {
+  background: var(--paper-1) !important;
+  border-bottom: 1px solid var(--line-soft) !important;
+  fill: var(--ink-2) !important;
+  width: 30px;
+  height: 30px;
+}
+.react-flow__controls-button:hover { background: var(--paper-2) !important; }
+.react-flow__controls-button svg { max-width: 12px; max-height: 12px; }
+.react-flow__minimap {
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--paper-1) !important;
+}
+.react-flow__edge-path { transition: opacity 0.25s var(--ease), stroke-width 0.25s var(--ease); }
+.react-flow__edge-text { font-family: var(--font-mono); }
+.react-flow__panel { margin: 0; }
+
+/* 隐藏 number input 的箭头 */
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* 封版可读性：地图节点正文与辅助字号 */
+.vp-card > p { font-size: 15px; line-height: 1.55; }
+.vp-card .font-mono { font-size: 13px; }
